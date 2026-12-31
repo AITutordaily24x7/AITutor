@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year 2027 greeting maker</title>
+<meta name="claude:search" content="Type your name and get an animated Happy New Year 2027 greeting with fireworks, signed from you. A New Year wish card maker.">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#0d0b2e;--gold:#ffc83c;--ink:#fff;--rose:#ff6f91;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--ink);font-family:Nunito,system-ui,sans-serif;text-align:center;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;gap:14px}
+h1{font:400 clamp(2.6rem,13vw,5rem)/1.15 Lobster,cursive;margin:0}
+.year{font-weight:800;font-size:clamp(5rem,30vw,11rem);line-height:1;color:var(--gold);text-shadow:0 6px 0 #8a4b00}
+#from{font:400 clamp(1.8rem,8vw,3rem) Lobster,cursive;color:#8fdcff;margin:0;max-width:100%;overflow-wrap:anywhere}
+form{display:flex;flex-direction:column;gap:10px;width:min(320px,100%);margin-top:14px}
+input,button{font:800 1.1rem Nunito,system-ui,sans-serif;border-radius:40px;padding:14px 20px;text-align:center}
+input{border:2px solid var(--gold);background:#1c1950;color:var(--ink)}
+button{border:0;background:var(--gold);color:#2a1a00;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+.card form,.done #ask{display:none}
+.pop{animation:pop .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(0)}}
+#again{background:transparent;color:var(--ink);text-decoration:underline;display:none}
+.card #again{display:block}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main id="m">
+  <h1 id="title">Happy New Year</h1>
+  <div class="year" id="year">2027</div>
+  <p id="from" aria-live="polite"></p>
+  <form id="f">
+    <input id="n" maxlength="30" placeholder="Type your name" aria-label="Your name" autocomplete="name" required>
+    <button>Make my wish</button>
+  </form>
+  <button id="again">Change name</button>
+</main>
+<script>
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+let W,H,P=[],timer;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+size();addEventListener('resize',size);
+function burst(a,b){const h=Math.random()*360;for(let i=0;i<80;i++){const t=Math.random()*6.283,s=Math.random()*5+1;P.push({x:a,y:b,u:Math.cos(t)*s,v:Math.sin(t)*s,l:1,h})}}
+const rnd=()=>burst(Math.random()*W,Math.random()*H*.7);
+(function draw(){x.clearRect(0,0,W,H);P=P.filter(p=>p.l>0);for(const p of P){p.x+=p.u;p.y+=p.v;p.u*=.97;p.v=p.v*.97+.05;p.l-=.012;x.fillStyle=`hsla(${p.h},100%,68%,${Math.max(p.l,0)})`;x.beginPath();x.arc(p.x,p.y,2.6,0,7);x.fill()}requestAnimationFrame(draw)})();
+$('f').onsubmit=e=>{e.preventDefault();const name=$('n').value.trim();if(!name)return;$('n').blur();
+  $('from').textContent='From: '+name;$('m').classList.add('card');
+  for(const id of['title','year','from']){const el=$(id);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+  if(!still){clearInterval(timer);for(let i=0;i<4;i++)setTimeout(rnd,i*180);timer=setInterval(rnd,700)}};
+$('again').onclick=()=>{clearInterval(timer);$('m').classList.remove('card');$('from').textContent='';$('n').focus()};
+</script></body></html>
